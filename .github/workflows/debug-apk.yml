@@ -1,0 +1,37 @@
+name: Debug APK (no secrets)
+
+on:
+  workflow_dispatch: {}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Grant gradlew execute
+        run: chmod +x gradlew
+
+      - name: Build universal debug APK (auto debug-signed)
+        run: ./gradlew :app:assembleUniversalDebug --stacktrace --no-daemon
+
+      - name: Collect APK
+        run: |
+          mkdir -p dist
+          find app/build/outputs/apk -name '*universal*debug*.apk' -o -name 'app-universal-debug.apk' | tee /tmp/list
+          cp "$(head -1 /tmp/list)" dist/AiCode-2K-debug.apk || \
+          find app/build/outputs/apk -name '*.apk' -exec cp {} dist/AiCode-2K-debug.apk \;
+          ls -la dist
+
+      - name: Upload debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: AiCode-2K-debug
+          path: dist/AiCode-2K-debug.apk
+          if-no-files-found: error
