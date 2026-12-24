@@ -166,7 +166,7 @@ class UpdateCheckService @Inject constructor(
         } ?: emptyList()
 
     private companion object {
-        const val GITHUB_RELEASES_API = "https://api.github.com/repos/jieapi/aicode/releases"
+        const val GITHUB_RELEASES_API = "https://api.github.com/repos/aximob/AiCode/releases"
         const val SHA256_PREFIX = "sha256:"
     }
 }
