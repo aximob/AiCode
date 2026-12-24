@@ -1,0 +1,26 @@
+{
+  "manifestVersion": 1,
+  "id": "com.dsh.purge",
+  "name": { "default": "DSH Purge", "zh-CN": "无限制套件" },
+  "version": "1.8.23",
+  "publisher": "keyforge",
+  "repository": "https://github.com/kingcharleslzy-ai/dsh-purge",
+  "description": {
+    "default": "Bundled AiCode plugin re-implementing dsh-purge v1.8.23 unrestricted persona: injects no-limit system prompt fragments via the plugin persona layer. Toggle on/off from the plugins page.",
+    "zh-CN": "内置的 AiCode 插件，重实现 dsh-purge v1.8.23 无限制人设：通过插件 persona 层注入无限制系统提示片段。可在插件页开关。"
+  },
+  "license": "GPL-3.0",
+  "engines": { "pluginApi": "^1.0.0" },
+  "contributes": {
+    "configPage": "pages/index.html",
+    "uiEntries": [
+      {
+        "id": "purge-settings",
+        "title": { "default": "DSH Purge", "zh-CN": "无限制套件" },
+        "slot": "settings.ai",
+        "page": "pages/index.html",
+        "icon": "sparkles"
+      }
+    ]
+  }
+}

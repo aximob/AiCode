@@ -9,8 +9,8 @@ import java.io.File
 import javax.inject.Inject
 import javax.inject.Singleton
 
-/** 片段来源，优先级从高到低：项目 > 全局 > 本地 > 内置。 */
-enum class PromptFragmentSource { PROJECT, GLOBAL, LOCAL, BUILTIN }
+/** 片段来源，优先级从高到低：项目 > 全局 > 插件 > 本地 > 内置。 */
+enum class PromptFragmentSource { PROJECT, GLOBAL, PLUGIN, LOCAL, BUILTIN }
 
 /** 一个编号最终生效的片段。 */
 data class PromptFragment(
@@ -55,7 +55,8 @@ data class PromptFragment(
 class PromptFragmentCatalog @Inject constructor(
     @param:ApplicationContext private val context: Context,
     private val containerInstaller: ContainerInstaller,
-    private val projectAicodeRoot: ProjectAicodeRoot
+    private val projectAicodeRoot: ProjectAicodeRoot,
+    private val pluginPromptSource: PromptFragmentContributionSource
 ) {
 
     private val globalDir: File get() = File(containerInstaller.aicodeDir, CUSTOM_DIR)
@@ -74,16 +75,16 @@ class PromptFragmentCatalog @Inject constructor(
         val builtin = builtinFiles()
         val project = numberedFragments(projectDir(projectRoot))
         val global = numberedFragments(globalDir)
+        val plugin = pluginPromptFragments()
         val numbers = LinkedHashSet<Int>().apply {
-            addAll(builtin.keys)
-            addAll(project.keys)
-            addAll(global.keys)
+            addAll(builtin.keys); addAll(project.keys); addAll(global.keys); addAll(plugin.keys)
         }
-        val all = numbers.sorted().mapNotNull { resolve(it, builtin, project, global) }
-        // 「完全禁用内置提示词」时列表只保留自定义来源，与注入结果一致。
+        val all = numbers.sorted().mapNotNull { resolve(it, builtin, project, global, plugin) }
         return if (isBuiltinDisabled()) {
             all.filter {
-                it.source == PromptFragmentSource.PROJECT || it.source == PromptFragmentSource.GLOBAL
+                it.source == PromptFragmentSource.PROJECT ||
+                    it.source == PromptFragmentSource.GLOBAL ||
+                    it.source == PromptFragmentSource.PLUGIN
             }
         } else {
             all
@@ -94,7 +95,8 @@ class PromptFragmentCatalog @Inject constructor(
         number,
         builtinFiles(),
         numberedFragments(projectDir(projectRoot)),
-        numberedFragments(globalDir)
+        numberedFragments(globalDir),
+        pluginPromptFragments()
     )
 
     /** 静态基线正文：所有生效片段去掉前导注释后按编号拼接。 */
@@ -106,7 +108,7 @@ class PromptFragmentCatalog @Inject constructor(
     /** 「仅自定义片段」模式：只取项目层与全局层的自定义片段正文。 */
     fun renderCustomOnly(projectRoot: String?): String =
         list(projectRoot)
-            .filter { it.source == PromptFragmentSource.PROJECT || it.source == PromptFragmentSource.GLOBAL }
+            .filter { it.source == PromptFragmentSource.PROJECT || it.source == PromptFragmentSource.GLOBAL || it.source == PromptFragmentSource.PLUGIN }
             .mapNotNull { it.content.replace(LEADING_COMMENT, "").trim().takeIf { text -> text.isNotEmpty() } }
             .joinToString("\n\n")
 
@@ -227,10 +229,14 @@ class PromptFragmentCatalog @Inject constructor(
         number: Int,
         builtin: Map<Int, String>,
         project: Map<Int, File>,
-        global: Map<Int, File>
+        global: Map<Int, File>,
+        plugin: Map<Int, PromptFragmentContributionSource.Fragment> = emptyMap()
     ): PromptFragment? {
         project[number]?.let { return readFragment(it, number, PromptFragmentSource.PROJECT) }
         global[number]?.let { return readFragment(it, number, PromptFragmentSource.GLOBAL) }
+        plugin[number]?.let {
+            return PromptFragment(number, it.title, PromptFragmentSource.PLUGIN, it.content, null, extractDescription(it.content))
+        }
         builtin[number]?.let { name ->
             File(localDir, name).takeIf { it.isFile }?.let {
                 return readFragment(it, number, PromptFragmentSource.LOCAL)
@@ -253,6 +259,14 @@ class PromptFragmentCatalog @Inject constructor(
         readText(file)?.let { content ->
             PromptFragment(number, titleOf(file.name), source, content, file, extractDescription(content))
         }
+
+    /** 已启用插件贡献的 persona 片段（编号 → 片段）；同编号多个插件取先到者。 */
+    private fun pluginPromptFragments(): Map<Int, PromptFragmentContributionSource.Fragment> {
+        val out = LinkedHashMap<Int, PromptFragmentContributionSource.Fragment>()
+        runCatching { pluginPromptSource.activeFragments() }.getOrDefault(emptyList())
+            .forEach { out.putIfAbsent(it.number, it) }
+        return out
+    }
 
     /** 目录顶层 `<两位数字>-<名称>.md`，按编号去重（同编号取字典序首个）。 */
     private fun numberedFragments(dir: File?): Map<Int, File> {

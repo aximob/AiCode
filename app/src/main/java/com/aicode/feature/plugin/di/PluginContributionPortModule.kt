@@ -2,10 +2,12 @@ package com.aicode.feature.plugin.di
 
 import com.aicode.feature.agent.domain.command.PluginSlashCommandContributions
 import com.aicode.feature.agent.domain.mcp.PluginMcpContributions
+import com.aicode.feature.agent.domain.prompt.PromptFragmentContributionSource
 import com.aicode.feature.agent.domain.skill.SkillContributionSource
 import com.aicode.feature.agent.domain.subagent.AgentDefinitionContributionSource
 import com.aicode.feature.plugin.domain.PluginAgentSource
 import com.aicode.feature.plugin.domain.PluginManager
+import com.aicode.feature.plugin.domain.PluginPersonaSource
 import com.aicode.feature.plugin.domain.PluginSkillSource
 import dagger.Binds
 import dagger.Module
@@ -21,6 +23,9 @@ abstract class PluginContributionPortModule {
 
     @Binds
     abstract fun bindSkillContributionSource(impl: PluginSkillSource): SkillContributionSource
+
+    @Binds
+    abstract fun bindPromptFragmentContributionSource(impl: PluginPersonaSource): PromptFragmentContributionSource
 
     @Binds
     abstract fun bindAgentDefinitionContributionSource(impl: PluginAgentSource): AgentDefinitionContributionSource

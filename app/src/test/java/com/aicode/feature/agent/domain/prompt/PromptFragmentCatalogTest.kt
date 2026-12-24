@@ -49,7 +49,9 @@ class PromptFragmentCatalogTest {
         val projectRoot = mockk<ProjectAicodeRoot>()
         every { projectRoot.forPath(any()) } returns File(workspaceDir, ".aicode")
 
-        catalog = PromptFragmentCatalog(context, installer, projectRoot)
+        catalog = PromptFragmentCatalog(context, installer, projectRoot, object : PromptFragmentContributionSource {
+                override fun activeFragments() = emptyList<PromptFragmentContributionSource.Fragment>()
+            })
     }
 
     @After

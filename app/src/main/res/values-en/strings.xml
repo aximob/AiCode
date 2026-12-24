@@ -1681,6 +1681,7 @@
     <string name="prompts_source_global">Global</string>
     <string name="prompts_source_local">Local</string>
     <string name="prompts_source_builtin">Built-in</string>
+    <string name="prompts_source_plugin">Plugin</string>
     <string name="prompts_field_basic">Basic</string>
     <string name="prompts_field_number">Number</string>
     <string name="prompts_field_number_placeholder">Two digits, e.g. 35</string>

@@ -1680,6 +1680,7 @@
     <string name="prompts_source_global">全局</string>
     <string name="prompts_source_local">本地</string>
     <string name="prompts_source_builtin">内置</string>
+    <string name="prompts_source_plugin">插件</string>
     <string name="prompts_field_basic">基本信息</string>
     <string name="prompts_field_number">编号</string>
     <string name="prompts_field_number_placeholder">两位数字，如 35</string>

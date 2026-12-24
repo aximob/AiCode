@@ -15,5 +15,6 @@ data class PluginInstallOrigin(
     companion object {
         const val KIND_LOCAL = "local"
         const val KIND_INDEX = "index"
+        const val KIND_BUNDLED = "bundled"
     }
 }

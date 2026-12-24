@@ -288,6 +288,9 @@ class AIEditorApp : Application(), Configuration.Provider {
     @Inject
     lateinit var pluginManager: PluginManager
 
+    @Inject
+    lateinit var bundledPluginsInstaller: com.aicode.feature.plugin.domain.BundledPluginsInstaller
+
     /** 本地 LSP 会话编排：低内存时才解析；正常会话生命周期由编辑器持有。 */
     @Inject
     lateinit var lspCoordinator: dagger.Lazy<LspCoordinator>

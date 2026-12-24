@@ -7,6 +7,8 @@ import kotlinx.coroutines.launch
 /** 预热 MCP、插件 AI 工具与插件启动 hook。 */
 class PluginWarmupInitStep(private val appScope: CoroutineScope) : AppInitStep {
     override fun execute(app: AIEditorApp) {
+        // 首启释放内置 bundled 插件（dsh-purge）并登记，使无限制 persona 作为可开关的预装插件。
+        appScope.launch { runCatching { app.bundledPluginsInstaller.installAll(app) } }
         // 连接已配置的 MCP server，把其工具注册进 ToolRegistry（内部自有 scope，失败不影响启动）。
         app.mcpManager.start()
         // 插件 AI 工具：设备支持 JS 运行时后，把生效插件声明的工具注册进同一个 ToolRegistry。

@@ -361,6 +361,7 @@ private fun SourceBadge(source: PromptFragmentSource) {
         PromptFragmentSource.GLOBAL -> MaterialTheme.colorScheme.tertiary
         PromptFragmentSource.LOCAL -> MaterialTheme.colorScheme.secondary
         PromptFragmentSource.BUILTIN -> MaterialTheme.semanticColors.subtleText
+        PromptFragmentSource.PLUGIN -> MaterialTheme.colorScheme.secondaryContainer
     }
     Text(
         text = stringResource(
@@ -369,6 +370,7 @@ private fun SourceBadge(source: PromptFragmentSource) {
                 PromptFragmentSource.GLOBAL -> R.string.prompts_source_global
                 PromptFragmentSource.LOCAL -> R.string.prompts_source_local
                 PromptFragmentSource.BUILTIN -> R.string.prompts_source_builtin
+                PromptFragmentSource.PLUGIN -> R.string.prompts_source_plugin
             }
         ),
         style = MaterialTheme.typography.labelSmall,

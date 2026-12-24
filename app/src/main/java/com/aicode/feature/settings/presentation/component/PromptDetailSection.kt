@@ -62,6 +62,7 @@ internal fun PromptDetailSection(fragment: PromptFragment) {
                         PromptFragmentSource.GLOBAL -> R.string.prompts_source_global
                         PromptFragmentSource.LOCAL -> R.string.prompts_source_local
                         PromptFragmentSource.BUILTIN -> R.string.prompts_source_builtin
+                        PromptFragmentSource.PLUGIN -> R.string.prompts_source_plugin
                     }
                 )
             )
