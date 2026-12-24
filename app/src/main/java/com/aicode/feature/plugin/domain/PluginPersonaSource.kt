@@ -15,7 +15,7 @@ class PluginPersonaSource @Inject constructor(
     private val manager: PluginManager
 ) : PromptFragmentContributionSource {
 
-    private val numbered = Regex("^(\d{2})-(.+)\.md$")
+    private val numbered = Regex("""^(\d{2})-(.+)\.md$""")
 
     override fun activeFragments(): List<PromptFragmentContributionSource.Fragment> {
         manager.ensureLoaded()
